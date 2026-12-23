@@ -1,0 +1,114 @@
+{
+  "drawing": {
+    "number": "CB-PID-101",
+    "title": "Carbon black reactor feed section",
+    "rev": "A",
+    "sheet": 1,
+    "file": "examples/CB-PID-101.pdf",
+    "notes": [
+      "Illustrative drawing for training. Not a real plant.",
+      "FV-101 is ratio-controlled to combustion air flow (FT-201).",
+      "XV-101 and XV-202 are tripped by the burner management system.",
+      "P-101A/B: one running, one standby."
+    ]
+  },
+  "nodes": [
+    {"tag": "T-101", "kind": "equipment", "type": "tank", "service": "Feedstock oil tank", "attrs": {"heating": "internal steam coil"}, "confidence": 0.97, "where": "r1c1"},
+    {"tag": "S-101", "kind": "equipment", "type": "strainer", "service": "Feedstock oil strainer", "confidence": 0.93, "where": "r2c1"},
+    {"tag": "P-101A", "kind": "equipment", "type": "pump", "service": "Feedstock oil pump (one running, one standby)", "confidence": 0.95, "where": "r2c1"},
+    {"tag": "P-101B", "kind": "equipment", "type": "pump", "service": "Feedstock oil pump (one running, one standby)", "confidence": 0.95, "where": "r2c1"},
+    {"tag": "E-101", "kind": "equipment", "type": "heat exchanger", "service": "Oil preheater (LP steam, shell and tube)", "confidence": 0.95, "where": "r1c2"},
+    {"tag": "R-101", "kind": "equipment", "type": "reactor", "service": "Carbon black furnace reactor", "attrs": {"zones": "combustion, throat, reaction, quench", "lining": "refractory"}, "confidence": 0.97, "where": "r2c3"},
+
+    {"tag": "MV-FO101-1", "kind": "valve", "type": "manual gate valve", "service": "Tank outlet isolation (untagged on drawing)", "line": "4\"-FO-101", "confidence": 0.85, "where": "r2c1"},
+    {"tag": "CHK-P101A", "kind": "valve", "type": "check valve", "service": "P-101A discharge (untagged on drawing)", "confidence": 0.88, "where": "r2c1"},
+    {"tag": "CHK-P101B", "kind": "valve", "type": "check valve", "service": "P-101B discharge (untagged on drawing)", "confidence": 0.88, "where": "r2c1"},
+    {"tag": "ST-E101", "kind": "valve", "type": "steam trap", "service": "E-101 condensate (untagged on drawing)", "confidence": 0.85, "where": "r2c2"},
+    {"tag": "TV-103", "kind": "valve", "type": "control valve", "service": "LP steam to E-101", "attrs": {"actuator": "diaphragm"}, "confidence": 0.85, "where": "r1c2"},
+    {"tag": "FE-101", "kind": "instrument", "type": "orifice plate", "service": "Oil flow element (tag implied by FT-101)", "line": "4\"-FO-102", "confidence": 0.8, "where": "r1c2"},
+    {"tag": "FV-101", "kind": "valve", "type": "control valve", "service": "Feedstock oil flow to reactor", "line": "4\"-FO-102", "attrs": {"actuator": "diaphragm"}, "confidence": 0.95, "where": "r1c2"},
+    {"tag": "XV-101", "kind": "valve", "type": "shutdown valve", "service": "Feedstock oil shutdown (BMS)", "attrs": {"actuator": "solenoid"}, "confidence": 0.95, "where": "r1c3"},
+    {"tag": "FE-201", "kind": "instrument", "type": "orifice plate", "service": "Combustion air flow element (tag implied by FT-201)", "line": "24\"-AIR-201", "confidence": 0.8, "where": "r2c2"},
+    {"tag": "XV-202", "kind": "valve", "type": "shutdown valve", "service": "Natural gas shutdown (BMS)", "attrs": {"actuator": "solenoid"}, "confidence": 0.9, "where": "r2c3"},
+    {"tag": "FV-301", "kind": "valve", "type": "control valve", "service": "Quench water to R-101", "attrs": {"actuator": "diaphragm"}, "confidence": 0.92, "where": "r1c3"},
+
+    {"tag": "LT-104", "kind": "instrument", "location": "field", "service": "T-101 level, low alarm (LAL)", "confidence": 0.95, "where": "r1c1"},
+    {"tag": "PDI-105", "kind": "instrument", "location": "field", "service": "Differential pressure across S-101", "confidence": 0.92, "where": "r1c1"},
+    {"tag": "PI-106", "kind": "instrument", "location": "field", "service": "Pump discharge pressure", "confidence": 0.93, "where": "r1c2"},
+    {"tag": "TT-103", "kind": "instrument", "location": "field", "confidence": 0.95, "where": "r1c2"},
+    {"tag": "TIC-103", "kind": "instrument", "location": "DCS", "confidence": 0.93, "where": "r1c2"},
+    {"tag": "FT-101", "kind": "instrument", "location": "field", "confidence": 0.95, "where": "r1c2"},
+    {"tag": "FFIC-101", "kind": "instrument", "location": "DCS", "service": "Oil-to-air ratio controller", "confidence": 0.93, "where": "r1c2"},
+    {"tag": "FT-201", "kind": "instrument", "location": "field", "confidence": 0.93, "where": "r2c2"},
+    {"tag": "TT-301", "kind": "instrument", "location": "field", "confidence": 0.93, "where": "r2c3"},
+    {"tag": "TIC-301", "kind": "instrument", "location": "DCS", "confidence": 0.92, "where": "r1c3"},
+
+    {"tag": "LP STEAM", "kind": "connector", "service": "LP steam supply (battery limit)", "confidence": 0.9, "where": "r1c2"},
+    {"tag": "CONDENSATE", "kind": "connector", "service": "Condensate return", "confidence": 0.9, "where": "r2c2"},
+    {"tag": "HOT COMBUSTION AIR", "kind": "connector", "service": "Hot combustion air from air preheater (off-page)", "line": "24\"-AIR-201", "confidence": 0.9, "where": "r2c2"},
+    {"tag": "NATURAL GAS", "kind": "connector", "service": "Natural gas supply", "confidence": 0.9, "where": "r2c3"},
+    {"tag": "QUENCH WATER", "kind": "connector", "service": "Quench water supply", "confidence": 0.9, "where": "r1c3"},
+    {"tag": "SMOKE OUT", "kind": "connector", "service": "Smoke to air preheater and bag filter (off-page)", "confidence": 0.9, "where": "r2c3"}
+  ],
+  "edges": [
+    {"from": "T-101", "to": "MV-FO101-1", "rel": "FLOWS_TO", "line": "4\"-FO-101", "medium": "feedstock oil"},
+    {"from": "MV-FO101-1", "to": "S-101", "rel": "FLOWS_TO", "line": "4\"-FO-101", "medium": "feedstock oil"},
+    {"from": "S-101", "to": "P-101A", "rel": "FLOWS_TO", "line": "4\"-FO-101", "medium": "feedstock oil"},
+    {"from": "S-101", "to": "P-101B", "rel": "FLOWS_TO", "line": "4\"-FO-101", "medium": "feedstock oil"},
+    {"from": "P-101A", "to": "CHK-P101A", "rel": "FLOWS_TO", "medium": "feedstock oil"},
+    {"from": "P-101B", "to": "CHK-P101B", "rel": "FLOWS_TO", "medium": "feedstock oil"},
+    {"from": "CHK-P101A", "to": "E-101", "rel": "FLOWS_TO", "medium": "feedstock oil", "note": "common discharge header, tube side"},
+    {"from": "CHK-P101B", "to": "E-101", "rel": "FLOWS_TO", "medium": "feedstock oil"},
+    {"from": "E-101", "to": "FE-101", "rel": "FLOWS_TO", "line": "4\"-FO-102", "medium": "feedstock oil"},
+    {"from": "FE-101", "to": "FV-101", "rel": "FLOWS_TO", "line": "4\"-FO-102", "medium": "feedstock oil"},
+    {"from": "FV-101", "to": "XV-101", "rel": "FLOWS_TO", "line": "4\"-FO-102", "medium": "feedstock oil"},
+    {"from": "XV-101", "to": "R-101", "rel": "FLOWS_TO", "medium": "feedstock oil", "note": "oil injectors at the throat"},
+    {"from": "LP STEAM", "to": "TV-103", "rel": "FLOWS_TO", "medium": "LP steam"},
+    {"from": "TV-103", "to": "E-101", "rel": "FLOWS_TO", "medium": "LP steam", "note": "shell side"},
+    {"from": "E-101", "to": "ST-E101", "rel": "FLOWS_TO", "medium": "condensate"},
+    {"from": "ST-E101", "to": "CONDENSATE", "rel": "FLOWS_TO", "medium": "condensate"},
+    {"from": "HOT COMBUSTION AIR", "to": "FE-201", "rel": "FLOWS_TO", "line": "24\"-AIR-201", "medium": "combustion air"},
+    {"from": "FE-201", "to": "R-101", "rel": "FLOWS_TO", "line": "24\"-AIR-201", "medium": "combustion air", "note": "combustion zone"},
+    {"from": "NATURAL GAS", "to": "XV-202", "rel": "FLOWS_TO", "medium": "natural gas"},
+    {"from": "XV-202", "to": "R-101", "rel": "FLOWS_TO", "medium": "natural gas", "note": "burner, combustion zone"},
+    {"from": "QUENCH WATER", "to": "FV-301", "rel": "FLOWS_TO", "medium": "quench water"},
+    {"from": "FV-301", "to": "R-101", "rel": "FLOWS_TO", "medium": "quench water", "note": "quench zone"},
+    {"from": "R-101", "to": "SMOKE OUT", "rel": "FLOWS_TO", "medium": "smoke (carbon black in tail gas)"},
+
+    {"from": "LT-104", "to": "T-101", "rel": "MEASURES", "at": "tank level"},
+    {"from": "PDI-105", "to": "S-101", "rel": "MEASURES", "at": "across strainer"},
+    {"from": "PI-106", "to": "E-101", "rel": "MEASURES", "at": "oil inlet (pump discharge header)"},
+    {"from": "TT-103", "to": "E-101", "rel": "MEASURES", "at": "oil outlet"},
+    {"from": "FT-101", "to": "FE-101", "rel": "MEASURES", "at": "oil flow"},
+    {"from": "FT-201", "to": "FE-201", "rel": "MEASURES", "at": "combustion air flow"},
+    {"from": "TT-301", "to": "R-101", "rel": "MEASURES", "at": "outlet, after quench"},
+
+    {"from": "TT-103", "to": "TIC-103", "rel": "SIGNAL"},
+    {"from": "TIC-103", "to": "TV-103", "rel": "SIGNAL"},
+    {"from": "FT-101", "to": "FFIC-101", "rel": "SIGNAL"},
+    {"from": "FT-201", "to": "FFIC-101", "rel": "SIGNAL", "confidence": 0.75, "note": "drawn only as 'FROM FT-201'; confirmed by note 2"},
+    {"from": "FFIC-101", "to": "FV-101", "rel": "SIGNAL"},
+    {"from": "TT-301", "to": "TIC-301", "rel": "SIGNAL"},
+    {"from": "TIC-301", "to": "FV-301", "rel": "SIGNAL"}
+  ],
+  "lines": [
+    {"id": "4\"-FO-101", "service": "feedstock oil", "size": "4\"", "from": "T-101", "to": "P-101A/B suction"},
+    {"id": "4\"-FO-102", "service": "feedstock oil", "size": "4\"", "from": "E-101", "to": "R-101 injectors"},
+    {"id": "24\"-AIR-201", "service": "hot combustion air", "size": "24\"", "from": "air preheater (off-page)", "to": "R-101"}
+  ],
+  "loops": [
+    {"id": "L-101", "controller": "FFIC-101", "measurements": ["FT-101", "FT-201"], "final_elements": ["FV-101"], "purpose": "keep feedstock oil in ratio with combustion air (sets the grade)"},
+    {"id": "L-103", "controller": "TIC-103", "measurements": ["TT-103"], "final_elements": ["TV-103"], "purpose": "oil preheat temperature"},
+    {"id": "L-301", "controller": "TIC-301", "measurements": ["TT-301"], "final_elements": ["FV-301"], "purpose": "reactor outlet temperature by quench water"}
+  ],
+  "interlocks": [
+    {"tag": "I-101", "system": "BMS", "acts_on": ["XV-101"], "causes": []},
+    {"tag": "BMS", "system": "burner management system, note 3", "acts_on": ["XV-202"], "causes": []}
+  ],
+  "uncertain": [
+    {"item": "FT-201 → FFIC-101", "issue": "The signal ends at the text 'FROM FT-201' instead of a drawn connection. Taken from note 2.", "tile": "r1c2"},
+    {"item": "I-101", "issue": "Trip causes are not shown on this drawing. Check the BMS cause-and-effect chart.", "tile": "r1c3"},
+    {"item": "T-101 steam coil", "issue": "Steam supply and return for the tank coil are not drawn.", "tile": "r1c1"},
+    {"item": "FE-101, FE-201", "issue": "Orifice plates have no tag of their own; tags assumed from their transmitters.", "tile": "r1c2"}
+  ]
+}
