@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P&amp;ID knowledge graph</title>
+<style>
+:root{--bg:#0e0f11;--panel:#15171a;--line:#2a2f36;--ink:#e9edf0;--mute:#8b96a1;--flame:#ff7a2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100vh}
+svg{width:100%;height:100%;display:block;cursor:grab}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow:auto}
+h1{font-size:18px;margin:0 0 4px}
+p{color:var(--mute);margin:0 0 12px}
+input{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin-bottom:10px}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--mute);margin-bottom:12px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
+.f{border-bottom:1px solid var(--line);padding:6px 0;font-size:13px}.f b{color:var(--flame)}
+text{fill:#c9d3db;font-size:10px;pointer-events:none}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}aside{border-left:0}}
+</style>
+</head>
+<body>
+<svg id="g"></svg>
+<aside>
+  <h1>P&amp;ID knowledge graph</h1>
+  <p id="meta"></p>
+  <input id="q" placeholder="Find a tag, e.g. FV-101" aria-label="Find a tag">
+  <div class="key" id="key"></div>
+  <div id="info"><p>Click a node to see its details and connections. Drag to pan, scroll to zoom.</p></div>
+  <h1 style="margin-top:16px">Review</h1>
+  <div id="qa"></div>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const G=/*GRAPH*/null;
+const C={equipment:'#ff7a2f',instrument:'#5ec8e5',valve:'#f2c14e',connector:'#a9bccb',interlock:'#e86a6a',unknown:'#777'};
+const R={FLOWS_TO:'#a9bccb',MEASURES:'#5ec8e5',SIGNAL:'#7f909e',CONTROLS:'#7f909e',TRIPS:'#e86a6a'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('meta').textContent=`${G.nodes.length} nodes · ${G.edges.length} edges · ${G.loops.length} loops`;
+document.getElementById('key').innerHTML=Object.entries(C).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join('');
+document.getElementById('qa').innerHTML=G.findings.filter(f=>f.severity!=='info').map(f=>`<div class="f"><b>${esc(f.severity)}</b> ${esc(f.item)}: ${esc(f.issue)}</div>`).join('')||'<p>No open findings.</p>';
+const svg=d3.select('#g'),g=svg.append('g'),zm=d3.zoom().scaleExtent([.2,6]).on('zoom',e=>g.attr('transform',e.transform));svg.call(zm);
+svg.append('defs').append('marker').attr('id','a').attr('viewBox','0 -4 8 8').attr('refX',16).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto').append('path').attr('d','M0,-4L8,0L0,4').attr('fill','#a9bccb');
+const nodes=G.nodes.map(d=>({...d})),links=G.edges.map(e=>({source:e.from,target:e.to,rel:e.rel,e}));
+const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(d=>d.rel==='FLOWS_TO'?70:45)).force('charge',d3.forceManyBody().strength(-260)).force('center',d3.forceCenter(innerWidth/2-170,innerHeight/2)).force('collide',d3.forceCollide(22));
+const link=g.append('g').selectAll('line').data(links).join('line').attr('stroke',d=>R[d.rel]||'#555').attr('stroke-width',d=>d.rel==='FLOWS_TO'?2.2:1.2).attr('stroke-dasharray',d=>d.rel==='FLOWS_TO'?null:'4 3').attr('marker-end',d=>d.rel==='FLOWS_TO'?'url(#a)':null);
+const node=g.append('g').selectAll('circle').data(nodes).join('circle').attr('r',d=>d.kind==='equipment'?11:7).attr('fill',d=>C[d.kind]||'#777').attr('stroke',d=>d.confidence<.7?'#fff':'#0e0f11').attr('stroke-width',d=>d.confidence<.7?2:1).style('cursor','pointer')
+ .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}))
+ .on('click',(e,d)=>show(d.id));
+const lab=g.append('g').selectAll('text').data(nodes).join('text').text(d=>d.id).attr('dx',12).attr('dy',4);
+let fitted=false;function fit(){const b=g.node().getBBox(),w=svg.node().clientWidth,h=svg.node().clientHeight;if(!b.width)return;const k=Math.min(2,.92/Math.max(b.width/w,b.height/h));svg.transition().duration(600).call(zm.transform,d3.zoomIdentity.translate(w/2,h/2).scale(k).translate(-(b.x+b.width/2),-(b.y+b.height/2)))}
+sim.on('end',()=>{if(!fitted){fitted=true;fit()}});setTimeout(()=>{if(!fitted){fitted=true;fit()}},2500);
+sim.on('tick',()=>{link.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);node.attr('cx',d=>d.x).attr('cy',d=>d.y);lab.attr('x',d=>d.x).attr('y',d=>d.y)});
+function show(id){
+  const n=G.nodes.find(x=>x.id===id);if(!n)return;
+  node.attr('opacity',d=>d.id===id||G.edges.some(e=>(e.from===id&&e.to===d.id)||(e.to===id&&e.from===d.id))?1:.2);
+  const rel=G.edges.filter(e=>e.from===id||e.to===id).map(e=>`${e.from} —${e.rel}→ ${e.to}${e.line?' ['+e.line+']':''}`).join('\n');
+  const loops=G.loops.filter(l=>l.controller===id||l.measurements.includes(id)||l.final_elements.includes(id)).map(l=>`${l.controller}: ${l.measurements.join(', ')} → ${l.final_elements.join(', ')}`).join('\n');
+  const {sources,...rest}=n;
+  document.getElementById('info').innerHTML=`<h1>${esc(id)}</h1><pre>${esc(JSON.stringify(rest,null,1))}</pre><p style="margin-top:10px">Connections</p><pre>${esc(rel||'none')}</pre>${loops?`<p>Loops</p><pre>${esc(loops)}</pre>`:''}`;
+}
+document.getElementById('q').addEventListener('change',e=>{const v=e.target.value.trim().toUpperCase();const n=G.nodes.find(x=>x.id===v||x.id.includes(v));if(n)show(n.id)});
+</script>
+</body>
+</html>
